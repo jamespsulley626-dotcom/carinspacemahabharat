@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skanska Driver Ratebook — Band B / C / D</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #161920;
+    --surface2: #1e2230;
+    --border: #2a2f3e;
+    --text: #e8eaf0;
+    --muted: #7a8098;
+    --b-color: #22c55e;
+    --c-color: #f59e0b;
+    --d-color: #6366f1;
+    --ev-color: #06b6d4;
+    --phev-color: #a78bfa;
+    --accent: #22c55e;
+  }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0d1117 0%, #1a1f2e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .header-top {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #fff;
+  }
+  .header-sub {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .stats-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+  .stat-pill strong { color: var(--text); font-weight: 600; }
+
+  /* ── FILTERS ── */
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-group {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .filter-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-right: 2px;
+  }
+  .chip {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Barlow', sans-serif;
+    letter-spacing: 0.3px;
+  }
+  .chip:hover { border-color: #4a5068; color: var(--text); }
+  .chip.active-b { background: rgba(34,197,94,0.15); border-color: var(--b-color); color: var(--b-color); }
+  .chip.active-c { background: rgba(245,158,11,0.15); border-color: var(--c-color); color: var(--c-color); }
+  .chip.active-d { background: rgba(99,102,241,0.15); border-color: var(--d-color); color: var(--d-color); }
+  .chip.active-all { background: rgba(255,255,255,0.08); border-color: #fff; color: #fff; }
+  .chip.active-ev { background: rgba(6,182,212,0.15); border-color: var(--ev-color); color: var(--ev-color); }
+  .chip.active-phev { background: rgba(167,139,250,0.15); border-color: var(--phev-color); color: var(--phev-color); }
+  .chip.active-body { background: rgba(255,255,255,0.1); border-color: var(--text); color: var(--text); }
+
+  .filter-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+
+  .search-wrap {
+    flex: 1;
+    min-width: 180px;
+    max-width: 280px;
+  }
+  .search-wrap input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: 'Barlow', sans-serif;
+    outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap input::placeholder { color: var(--muted); }
+
+  .sort-wrap select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    color: var(--text);
+    font-size: 12px;
+    font-family: 'Barlow', sans-serif;
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* ── MAIN ── */
+  main {
+    padding: 20px 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .results-count {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .results-count span { color: var(--text); font-weight: 600; }
+
+  /* ── GRID ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: #3a4055;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+  .card.expanded {
+    border-color: var(--accent);
+  }
+
+  .card-img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    background: var(--surface2);
+    display: block;
+    position: relative;
+  }
+  .card-img-wrap {
+    position: relative;
+    height: 160px;
+    background: var(--surface2);
+    overflow: hidden;
+  }
+  .card-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.3s;
+  }
+  .card-img-wrap .img-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    background: linear-gradient(135deg, #1a1f2e, #12151e);
+  }
+  .car-icon { font-size: 36px; opacity: 0.4; }
+
+  .grade-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0;
+  }
+  .grade-B { background: var(--b-color); color: #000; }
+  .grade-C { background: var(--c-color); color: #000; }
+  .grade-D { background: var(--d-color); color: #fff; }
+
+  .fuel-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .fuel-ev { background: rgba(6,182,212,0.85); color: #fff; }
+  .fuel-phev { background: rgba(167,139,250,0.85); color: #fff; }
+
+  .card-body {
+    padding: 14px 16px;
+  }
+
+  .car-make {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .car-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .car-variant {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    line-height: 1.4;
+    min-height: 28px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .stat {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 7px 10px;
+  }
+  .stat-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 1px; }
+  .stat-value { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; color: var(--text); }
+  .stat-unit { font-size: 10px; color: var(--muted); font-family: 'Barlow', sans-serif; font-weight: 400; }
+
+  .stat-price .stat-value { color: var(--accent); }
+  .stat-range .stat-value { color: var(--ev-color); }
+
+  /* ── EXPANDED DETAIL ── */
+  .card-detail {
+    display: none;
+    padding: 0 16px 14px;
+    border-top: 1px solid var(--border);
+    margin-top: 0;
+  }
+  .card.expanded .card-detail { display: block; }
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    font-size: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-key { color: var(--muted); }
+  .detail-val { color: var(--text); font-weight: 500; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; }
+
+  .no-results {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+    grid-column: 1/-1;
+  }
+  .no-results span { font-size: 48px; display: block; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>DRIVER RATEBOOK</h1>
+    <span class="header-sub">Skanska UK PLC · Bands B / C / D · April 2026</span>
+  </div>
+  <div class="stats-row" id="statsRow"></div>
+  <div class="filters">
+    <span class="filter-label">Grade</span>
+    <div class="filter-group" id="gradeFilters">
+      <button class="chip active-all" data-grade="all" onclick="toggleFilter('grade','all',this)">All</button>
+      <button class="chip" data-grade="B" onclick="toggleFilter('grade','B',this)">B</button>
+      <button class="chip" data-grade="C" onclick="toggleFilter('grade','C',this)">C</button>
+      <button class="chip" data-grade="D" onclick="toggleFilter('grade','D',this)">D</button>
+    </div>
+    <div class="filter-sep"></div>
+    <span class="filter-label">Fuel</span>
+    <div class="filter-group" id="fuelFilters">
+      <button class="chip active-all" data-fuel="all" onclick="toggleFilter('fuel','all',this)">All</button>
+      <button class="chip" data-fuel="ev" onclick="toggleFilter('fuel','ev',this)">⚡ Electric</button>
+      <button class="chip" data-fuel="phev" onclick="toggleFilter('fuel','phev',this)">🔋 PHEV</button>
+    </div>
+    <div class="filter-sep"></div>
+    <span class="filter-label">Body</span>
+    <div class="filter-group" id="bodyFilters">
+      <button class="chip active-all" data-body="all" onclick="toggleFilter('body','all',this)">All</button>
+      <button class="chip" data-body="Hatchback" onclick="toggleFilter('body','Hatchback',this)">Hatch</button>
+      <button class="chip" data-body="4x4" onclick="toggleFilter('body','4x4',this)">4x4/SUV</button>
+      <button class="chip" data-body="Estate" onclick="toggleFilter('body','Estate',this)">Estate</button>
+      <button class="chip" data-body="Saloon" onclick="toggleFilter('body','Saloon',this)">Saloon</button>
+      <button class="chip" data-body="Coupe" onclick="toggleFilter('body','Coupe',this)">Coupé</button>
+    </div>
+    <div class="filter-sep"></div>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Search make / model…" oninput="applyFilters()">
+    </div>
+    <div class="sort-wrap">
+      <select id="sortSelect" onchange="applyFilters()">
+        <option value="price_asc">Price ↑</option>
+        <option value="price_desc">Price ↓</option>
+        <option value="range_desc">EV Range ↓</option>
+        <option value="alpha">A–Z</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="results-count" id="resultsCount"></div>
+  <div class="grid" id="carGrid"></div>
+</main>
+
+<script>
+const PIXABAY_API_KEY = '55520681-ac851eac177571a98918f02d2';
+
+const RAW = [{"CAP_ID":"CAR108108","Make":"BYD","Range":"DOLPHIN SURF","Model":"DOLPHIN SURF HATCHBACK","Variant":"115kW Comfort 43kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":193,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":23910,"Grade":"B"},{"CAP_ID":"CAR108389","Make":"CHERY","Range":"TIGGO 7","Model":"TIGGO7 ESTATE","Variant":"1.5T PHEV Aspire 5dr DHT","Model_Year":"2025","Fuel_Type":"Petrol Parallel PHEV","EV_Range":56,"Transmission":"Automatic","CO2":23,"Body_Style":"4x4","Doors":5,"P11D":29825,"Grade":"B"},{"CAP_ID":"CAR105579","Make":"DACIA","Range":"SPRING","Model":"SPRING HATCHBACK","Variant":"27kWh Expression 45 33kW 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":140,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":14930,"Grade":"B"},{"CAP_ID":"CAR105580","Make":"DACIA","Range":"SPRING","Model":"SPRING HATCHBACK","Variant":"27kWh Expression 65 48kW 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":140,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":15930,"Grade":"B"},{"CAP_ID":"CAR109553","Make":"BYD","Range":"SEALION 5","Model":"SEALION 5 ESTATE","Variant":"1.5 DM-i Design 5dr Auto","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":53,"Transmission":"Automatic","CO2":14,"Body_Style":"4x4","Doors":5,"P11D":32825,"Grade":"B"},{"CAP_ID":"CAR109168","Make":"DACIA","Range":"SPRING","Model":"SPRING HATCHBACK","Variant":"24kWh Extreme 100 75kW 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":140,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":16925,"Grade":"B"},{"CAP_ID":"CAR102370","Make":"BYD","Range":"ATTO 3","Model":"ATTO 3 HATCHBACK","Variant":"150kW Design 60kWh 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":260,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":39665,"Grade":"B"},{"CAP_ID":"CAR107819","Make":"CITROEN","Range":"C3 AIRCROSS","Model":"E-C3 ELECTRIC AIRCROSS HATCHBACK","Variant":"83kW Extended Range Max 54kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":248,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":26950,"Grade":"B"},{"CAP_ID":"CAR108267","Make":"CUPRA","Range":"BORN","Model":"BORN ELECTRIC HATCHBACK","Variant":"170kW e-Boost V1 79kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":355,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":36930,"Grade":"B"},{"CAP_ID":"CAR106058","Make":"CUPRA","Range":"BORN","Model":"BORN ELECTRIC HATCHBACK","Variant":"170kW e-Boost V1 59kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":265,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":35625,"Grade":"B"},{"CAP_ID":"CAR102369","Make":"BYD","Range":"ATTO 3","Model":"ATTO 3 HATCHBACK","Variant":"150kW Comfort 60kWh 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":260,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":37665,"Grade":"B"},{"CAP_ID":"CAR109552","Make":"BYD","Range":"SEALION 5","Model":"SEALION 5 ESTATE","Variant":"1.5 DM-i Comfort 5dr Auto","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":38,"Transmission":"Automatic","CO2":22,"Body_Style":"4x4","Doors":5,"P11D":29825,"Grade":"B"},{"CAP_ID":"CAR105581","Make":"DACIA","Range":"SPRING","Model":"SPRING HATCHBACK","Variant":"27kWh Extreme 65 48kW 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":140,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":16930,"Grade":"B"},{"CAP_ID":"CAR109169","Make":"DACIA","Range":"SPRING","Model":"SPRING HATCHBACK","Variant":"24kWh Expression 70 52kW 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":140,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":15925,"Grade":"B"},{"CAP_ID":"CAR108109","Make":"BYD","Range":"DOLPHIN SURF","Model":"DOLPHIN SURF HATCHBACK","Variant":"65kW Active 30kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":137,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":18610,"Grade":"B"},{"CAP_ID":"CAR108110","Make":"BYD","Range":"DOLPHIN SURF","Model":"DOLPHIN SURF HATCHBACK","Variant":"65kW Boost 43kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":200,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":21910,"Grade":"B"},{"CAP_ID":"CAR103786","Make":"BYD","Range":"DOLPHIN","Model":"DOLPHIN HATCHBACK","Variant":"150kW Comfort 60.4kWh Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":0,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":30165,"Grade":"B"},{"CAP_ID":"CAR103787","Make":"BYD","Range":"DOLPHIN","Model":"DOLPHIN HATCHBACK","Variant":"150kW Design 60.4kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":0,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":31665,"Grade":"B"},{"CAP_ID":"CAR106059","Make":"CUPRA","Range":"BORN","Model":"BORN ELECTRIC HATCHBACK","Variant":"170kW e-Boost V2 59kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":265,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":37395,"Grade":"B"},{"CAP_ID":"CAR106060","Make":"CUPRA","Range":"BORN","Model":"BORN ELECTRIC HATCHBACK","Variant":"170kW e-Boost V3 59kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":259,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":39145,"Grade":"B"},{"CAP_ID":"CAR108268","Make":"CUPRA","Range":"BORN","Model":"BORN ELECTRIC HATCHBACK","Variant":"170kW e-Boost V2 79kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":355,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":39930,"Grade":"B"},{"CAP_ID":"CAR108270","Make":"CUPRA","Range":"BORN","Model":"BORN ELECTRIC HATCHBACK SPECIAL EDITION","Variant":"170kW e-Boost Exclusive Edition 59kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":265,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":38735,"Grade":"B"},{"CAP_ID":"CAR108390","Make":"CHERY","Range":"TIGGO 7","Model":"TIGGO7 ESTATE","Variant":"1.5T PHEV Summit 5dr DHT","Model_Year":"2025","Fuel_Type":"Petrol Parallel PHEV","EV_Range":56,"Transmission":"Automatic","CO2":23,"Body_Style":"4x4","Doors":5,"P11D":32825,"Grade":"B"},{"CAP_ID":"CAR108222","Make":"BYD","Range":"ATTO 2","Model":"ATTO 2 HATCHBACK","Variant":"130kW Boost 51kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":214,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":30810,"Grade":"B"},{"CAP_ID":"CAR108223","Make":"BYD","Range":"ATTO 2","Model":"ATTO 2 HATCHBACK","Variant":"150kW Comfort 65kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":270,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":34910,"Grade":"B"},{"CAP_ID":"CAR107818","Make":"CITROEN","Range":"C3 AIRCROSS","Model":"E-C3 ELECTRIC AIRCROSS HATCHBACK","Variant":"83kW Extended Range Plus 54kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":249,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":24930,"Grade":"B"},{"CAP_ID":"CAR107423","Make":"SUZUKI","Range":"e-VITARA","Model":"e-VITARA ESTATE","Variant":"135kW Motion ALLGRIP-e 61kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":245,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":34934,"Grade":"B"},{"CAP_ID":"CAR108376","Make":"KIA","Range":"EV4","Model":"EV4 ELECTRIC HATCHBACK","Variant":"150kW Air 58kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":273,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":34680,"Grade":"B"},{"CAP_ID":"CAR108804","Make":"NISSAN","Range":"LEAF","Model":"LEAF HATCHBACK","Variant":"160kW Engage+ 75kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":358,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":36834,"Grade":"B"},{"CAP_ID":"CAR107302","Make":"SKODA","Range":"ELROQ","Model":"ELROQ ESTATE","Variant":"150kW 60 SE L 63kWh 5dr Auto [Lodge]","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":265,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":34505,"Grade":"B"},{"CAP_ID":"CAR107303","Make":"SKODA","Range":"ELROQ","Model":"ELROQ ESTATE","Variant":"150kW 60 SE L 63kWh 5dr Auto [Suite]","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":265,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":35905,"Grade":"B"},{"CAP_ID":"CAR107420","Make":"SUZUKI","Range":"e-VITARA","Model":"e-VITARA ESTATE","Variant":"106kW Motion 49kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":213,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":29934,"Grade":"B"},{"CAP_ID":"CAR107421","Make":"SUZUKI","Range":"e-VITARA","Model":"e-VITARA ESTATE","Variant":"128kW Motion 61kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":264,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":32934,"Grade":"B"},{"CAP_ID":"CAR107422","Make":"SUZUKI","Range":"e-VITARA","Model":"e-VITARA ESTATE","Variant":"128kW Ultra 61kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":264,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":35734,"Grade":"B"},{"CAP_ID":"CAR107424","Make":"SUZUKI","Range":"e-VITARA","Model":"e-VITARA ESTATE","Variant":"135kW Ultra ALLGRIP-e 61kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":245,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":37734,"Grade":"B"},{"CAP_ID":"CAR108377","Make":"KIA","Range":"EV4","Model":"EV4 ELECTRIC HATCHBACK","Variant":"150kW Air 81kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":388,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":36930,"Grade":"B"},{"CAP_ID":"CAR108466","Make":"JAECOO","Range":"5","Model":"5 ELECTRIC ESTATE","Variant":"155kW Luxury 61kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":248,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":30440,"Grade":"B"},{"CAP_ID":"CAR108476","Make":"JAECOO","Range":"5","Model":"5 ELECTRIC ESTATE","Variant":"155kW Pure 61kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":248,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":27440,"Grade":"B"},{"CAP_ID":"CAR104412","Make":"SMART","Range":"HASHTAG 3","Model":"HASHTAG 3 ESTATE","Variant":"200kW Pro 49kWh 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":202,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":33895,"Grade":"B"},{"CAP_ID":"CAR107304","Make":"SKODA","Range":"ELROQ","Model":"ELROQ ESTATE","Variant":"150kW 60 Edition 63kWh 5dr Auto [Lodge]","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":265,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":35405,"Grade":"B"},{"CAP_ID":"CAR108700","Make":"OMODA","Range":"5","Model":"5 ELECTRIC ESTATE","Variant":"155kW Noble 61kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":267,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":34500,"Grade":"B"},{"CAP_ID":"CAR106738","Make":"SKODA","Range":"ELROQ","Model":"ELROQ ESTATE","Variant":"150kW 60 SE L 63kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":265,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":33905,"Grade":"B"},{"CAP_ID":"CAR106977","Make":"RENAULT","Range":"5","Model":"5 E-TECH HATCHBACK","Variant":"90kW Techno Urban Range 40kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":191,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":24930,"Grade":"B"},{"CAP_ID":"CAR106979","Make":"RENAULT","Range":"5","Model":"5 E-TECH HATCHBACK","Variant":"110kW Techno Comfort Range 52kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":252,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":27130,"Grade":"B"},{"CAP_ID":"CAR106644","Make":"HYUNDAI","Range":"INSTER","Model":"INSTER ELECTRIC HATCHBACK","Variant":"71kW 01 42kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":203,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":23690,"Grade":"B"},{"CAP_ID":"CAR106646","Make":"HYUNDAI","Range":"INSTER","Model":"INSTER ELECTRIC HATCHBACK","Variant":"85kW 02 49kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":223,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":26940,"Grade":"B"},{"CAP_ID":"CAR106739","Make":"SKODA","Range":"ELROQ","Model":"ELROQ ESTATE","Variant":"150kW 60 Edition 63kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":265,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":34805,"Grade":"B"},{"CAP_ID":"CAR105526","Make":"SMART","Range":"HASHTAG 1","Model":"HASHTAG 1 HATCHBACK","Variant":"200kW Pure 49kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":193,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":29895,"Grade":"B"},{"CAP_ID":"CAR103322","Make":"HYUNDAI","Range":"KONA","Model":"KONA ELECTRIC HATCHBACK","Variant":"160kW Advance 65kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":319,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":34935,"Grade":"B"},{"CAP_ID":"CAR103323","Make":"HYUNDAI","Range":"KONA","Model":"KONA ELECTRIC HATCHBACK","Variant":"160kW Advance 65kWh 5dr Auto [Comfort Pack]","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":319,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":35535,"Grade":"B"},{"CAP_ID":"CAR104425","Make":"SMART","Range":"HASHTAG 1","Model":"HASHTAG 1 HATCHBACK","Variant":"200kW Pro 49kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":193,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":32895,"Grade":"B"},{"CAP_ID":"CAR103324","Make":"HYUNDAI","Range":"KONA","Model":"KONA ELECTRIC HATCHBACK","Variant":"160kW N Line 65kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":282,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":36935,"Grade":"B"},{"CAP_ID":"CAR106976","Make":"RENAULT","Range":"5","Model":"5 E-TECH HATCHBACK","Variant":"90kW Evolution Urban Range 40kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":192,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":22930,"Grade":"B"},{"CAP_ID":"CAR106978","Make":"RENAULT","Range":"5","Model":"5 E-TECH HATCHBACK","Variant":"90kW Iconic Five Urban Range 40kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":190,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":26930,"Grade":"B"},{"CAP_ID":"CAR108994","Make":"RENAULT","Range":"5","Model":"5 E-TECH HATCHBACK","Variant":"110kW Iconic Five + Comfort Range 52kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":251,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":29630,"Grade":"B"},{"CAP_ID":"CAR108623","Make":"VAUXHALL","Range":"FRONTERA","Model":"FRONTERA ELECTRIC ESTATE","Variant":"83kW Ultimate 44kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":190,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":27130,"Grade":"B"},{"CAP_ID":"CAR106645","Make":"HYUNDAI","Range":"INSTER","Model":"INSTER ELECTRIC HATCHBACK","Variant":"85kW 01 49kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":229,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":25240,"Grade":"B"},{"CAP_ID":"CAR106647","Make":"HYUNDAI","Range":"INSTER","Model":"INSTER ELECTRIC HATCHBACK","Variant":"85kW Cross 49kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":223,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":28940,"Grade":"B"},{"CAP_ID":"CAR99425","Make":"NISSAN","Range":"ARIYA","Model":"ARIYA ELECTRIC HATCHBACK","Variant":"160kW Advance 63kWh 22kWCh 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":250,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":39830,"Grade":"B"},{"CAP_ID":"CAR99719","Make":"TOYOTA","Range":"BZ4X","Model":"BZ4X ELECTRIC HATCHBACK","Variant":"150kW Pure 71.4kWh 5dr Auto [11kW]","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":318,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":36930,"Grade":"B"},{"CAP_ID":"CAR107464","Make":"RENAULT","Range":"MEGANE E-TECH","Model":"MEGANE E-TECH HATCHBACK","Variant":"EV60 160kW Techno 60kWh 5dr Auto [18\" Alloy]","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":285,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":32730,"Grade":"B"},{"CAP_ID":"CAR108990","Make":"RENAULT","Range":"5","Model":"5 E-TECH HATCHBACK","Variant":"110kW Techno + Comfort Range 52kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":252,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":27630,"Grade":"B"},{"CAP_ID":"CAR99421","Make":"NISSAN","Range":"ARIYA","Model":"ARIYA ELECTRIC HATCHBACK","Variant":"160kW Advance 63kWh 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":250,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":38935,"Grade":"B"},{"CAP_ID":"CAR108992","Make":"RENAULT","Range":"5","Model":"5 E-TECH HATCHBACK","Variant":"110kW Roland Garros + Comfort Range 52kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":251,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":30630,"Grade":"B"},{"CAP_ID":"CAR106537","Make":"VAUXHALL","Range":"FRONTERA","Model":"FRONTERA ELECTRIC ESTATE","Variant":"83kW GS 44kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":190,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":26330,"Grade":"B"},{"CAP_ID":"CAR107130","Make":"VAUXHALL","Range":"FRONTERA","Model":"FRONTERA ELECTRIC ESTATE","Variant":"83kW GS 54kWh Extended Range 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":248,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":29830,"Grade":"B"},{"CAP_ID":"CAR109370","Make":"VAUXHALL","Range":"FRONTERA","Model":"FRONTERA ELECTRIC ESTATE","Variant":"83kW Design 44kWh 5dr Auto [17\" Alloy]","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":190,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":23930,"Grade":"B"},{"CAP_ID":"CAR100958","Make":"NISSAN","Range":"ARIYA","Model":"ARIYA ELECTRIC HATCHBACK","Variant":"178kW Advance 87kWh 22kWCh 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":329,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":40935,"Grade":"B"},{"CAP_ID":"CAR103100","Make":"NISSAN","Range":"ARIYA","Model":"ARIYA ELECTRIC HATCHBACK","Variant":"160kW Engage 63kWh 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":251,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":34935,"Grade":"B"},{"CAP_ID":"CAR103108","Make":"NISSAN","Range":"ARIYA","Model":"ARIYA ELECTRIC HATCHBACK","Variant":"178kW Engage 87kWh 22kWCh 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":330,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":36935,"Grade":"B"},{"CAP_ID":"CAR109597","Make":"TOYOTA","Range":"C-HR+","Model":"C-HR+ ELECTRIC HATCHBACK","Variant":"123kW Icon 58kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":283,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":34430,"Grade":"B"},{"CAP_ID":"CAR109598","Make":"TOYOTA","Range":"C-HR+","Model":"C-HR+ ELECTRIC HATCHBACK","Variant":"165kW Design 77kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":377,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":36930,"Grade":"B"},{"CAP_ID":"CAR108823","Make":"OMODA","Range":"7","Model":"7 ESTATE","Variant":"1.5T SHS Knight 5dr 1DHT","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":56,"Transmission":"Automatic","CO2":23,"Body_Style":"4x4","Doors":5,"P11D":31835,"Grade":"B"},{"CAP_ID":"CAR108824","Make":"OMODA","Range":"7","Model":"7 ESTATE","Variant":"1.5T SHS Noble 5dr 1DHT","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":56,"Transmission":"Automatic","CO2":23,"Body_Style":"4x4","Doors":5,"P11D":34835,"Grade":"B"},{"CAP_ID":"CAR108803","Make":"NISSAN","Range":"LEAF","Model":"LEAF HATCHBACK","Variant":"160kW Engage 75kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":375,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":35934,"Grade":"B"},{"CAP_ID":"CAR108805","Make":"NISSAN","Range":"LEAF","Model":"LEAF HATCHBACK","Variant":"160kW Advance 75kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":356,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":37934,"Grade":"B"},{"CAP_ID":"CAR108806","Make":"NISSAN","Range":"LEAF","Model":"LEAF HATCHBACK","Variant":"160kW Evolve 75kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":340,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":39934,"Grade":"B"},{"CAP_ID":"CAR108316","Make":"NISSAN","Range":"ARIYA","Model":"ARIYA ELECTRIC HATCHBACK SPECIAL EDITIONS","Variant":"160kW Shiro 63kWh 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":250,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":34935,"Grade":"B"},{"CAP_ID":"CAR106391","Make":"KIA","Range":"EV3","Model":"EV3 ELECTRIC ESTATE","Variant":"148kW Air 58.3kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":270,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":32990,"Grade":"B"},{"CAP_ID":"CAR106392","Make":"KIA","Range":"EV3","Model":"EV3 ELECTRIC ESTATE","Variant":"148kW Air 81.4kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":375,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":35990,"Grade":"B"},{"CAP_ID":"CAR108699","Make":"OMODA","Range":"5","Model":"5 ELECTRIC ESTATE","Variant":"155kW Knight 61kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":267,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":33000,"Grade":"B"},{"CAP_ID":"CAR107163","Make":"GWM","Range":"ORA 03","Model":"ORA 03 HATCHBACK","Variant":"126kW Pure 48kWh 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":193,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":24930,"Grade":"C"},{"CAP_ID":"CAR105489","Make":"BYD","Range":"SEAL U","Model":"SEAL U ESTATE","Variant":"1.5 DM-i Comfort 5dr Auto","Model_Year":"2024","Fuel_Type":"Petrol Parallel PHEV","EV_Range":78,"Transmission":"Automatic","CO2":9,"Body_Style":"4x4","Doors":5,"P11D":36825,"Grade":"C"},{"CAP_ID":"CAR107106","Make":"BYD","Range":"SEALION 7","Model":"SEALION 7 ESTATE","Variant":"230kW Comfort 83kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":300,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":46960,"Grade":"C"},{"CAP_ID":"CAR108023","Make":"AUDI","Range":"A3","Model":"A3 SPORTBACK","Variant":"1.5 TFSI e 204 Sport 5dr S Tronic","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":87,"Transmission":"Automatic","CO2":25,"Body_Style":"Hatchback","Doors":5,"P11D":39175,"Grade":"C"},{"CAP_ID":"CAR108024","Make":"AUDI","Range":"A3","Model":"A3 SPORTBACK","Variant":"1.5 TFSI e 204 Sport 5dr S Tronic [Tech Pack]","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":87,"Transmission":"Automatic","CO2":26,"Body_Style":"Hatchback","Doors":5,"P11D":41170,"Grade":"C"},{"CAP_ID":"CAR108375","Make":"CHERY","Range":"TIGGO 8","Model":"TIGGO 8 ESTATE","Variant":"1.5T PHEV Summit 5dr DHT","Model_Year":"2025","Fuel_Type":"Petrol Parallel PHEV","EV_Range":56,"Transmission":"Automatic","CO2":31,"Body_Style":"4x4","Doors":5,"P11D":36380,"Grade":"C"},{"CAP_ID":"CAR105488","Make":"BYD","Range":"SEAL U","Model":"SEAL U ESTATE","Variant":"1.5 DM-i Boost 5dr Auto","Model_Year":"2024","Fuel_Type":"Petrol Parallel PHEV","EV_Range":50,"Transmission":"Automatic","CO2":16,"Body_Style":"4x4","Doors":5,"P11D":34825,"Grade":"C"},{"CAP_ID":"CAR109612","Make":"CUPRA","Range":"LEON","Model":"LEON HATCHBACK","Variant":"1.5 eHybrid 204 V2 5dr DSG [Leather]","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":81,"Transmission":"Automatic","CO2":29,"Body_Style":"Hatchback","Doors":5,"P11D":42775,"Grade":"C"},{"CAP_ID":"CAR106087","Make":"CUPRA","Range":"FORMENTOR","Model":"FORMENTOR ESTATE","Variant":"1.5 eHybrid 204 V1 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":77,"Transmission":"Automatic","CO2":32,"Body_Style":"4x4","Doors":5,"P11D":41840,"Grade":"C"},{"CAP_ID":"CAR108025","Make":"AUDI","Range":"A3","Model":"A3 SPORTBACK","Variant":"1.5 TFSI e 204 S Line 5dr S Tronic","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":80,"Transmission":"Automatic","CO2":29,"Body_Style":"Hatchback","Doors":5,"P11D":41455,"Grade":"C"},{"CAP_ID":"CAR108027","Make":"AUDI","Range":"A3","Model":"A3 SPORTBACK","Variant":"1.5 TFSI e 204 Black Edition 5dr S Tronic","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":80,"Transmission":"Automatic","CO2":29,"Body_Style":"Hatchback","Doors":5,"P11D":42905,"Grade":"C"},{"CAP_ID":"CAR106486","Make":"CUPRA","Range":"TAVASCAN","Model":"TAVASCAN ESTATE","Variant":"210kW V1 77kWh 5dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":343,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":47285,"Grade":"C"},{"CAP_ID":"CAR106926","Make":"CUPRA","Range":"TERRAMAR","Model":"TERRAMAR HATCHBACK","Variant":"1.5 eHybrid 204 V1 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":73,"Transmission":"Automatic","CO2":36,"Body_Style":"Hatchback","Doors":5,"P11D":43870,"Grade":"C"},{"CAP_ID":"CAR106929","Make":"CUPRA","Range":"TERRAMAR","Model":"TERRAMAR HATCHBACK","Variant":"1.5 eHybrid 204 V2 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":72,"Transmission":"Automatic","CO2":36,"Body_Style":"Hatchback","Doors":5,"P11D":46530,"Grade":"C"},{"CAP_ID":"CAR104039","Make":"BMW","Range":"iX1","Model":"iX1 ELECTRIC ESTATE","Variant":"150kW eDrive20 Sport 65kWh 5dr Auto [22kWCh]","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":320,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":44370,"Grade":"C"},{"CAP_ID":"CAR104046","Make":"BMW","Range":"iX1","Model":"iX1 ELECTRIC ESTATE","Variant":"150kW eDrive20 M Sport 65kWh 5dr Auto [22kWCh]","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":310,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":49120,"Grade":"C"},{"CAP_ID":"CAR109125","Make":"BYD","Range":"SEAL 6","Model":"SEAL 6 SALOON","Variant":"1.5 DM-i 212 Comfort 4dr e-CVT","Model_Year":"2025","Fuel_Type":"Petrol Parallel PHEV","EV_Range":65,"Transmission":"Automatic","CO2":34,"Body_Style":"Saloon","Doors":4,"P11D":36850,"Grade":"C"},{"CAP_ID":"CAR103924","Make":"BYD","Range":"SEAL","Model":"SEAL SALOON","Variant":"230kW Design 83kWh 4dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":354,"Transmission":"Automatic","CO2":0,"Body_Style":"Saloon","Doors":4,"P11D":45665,"Grade":"C"},{"CAP_ID":"CAR107039","Make":"CITROEN","Range":"C4","Model":"E-C4 ELECTRIC HATCHBACK","Variant":"100kW Plus Standard Range 50kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":219,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":28650,"Grade":"C"},{"CAP_ID":"CAR106109","Make":"CUPRA","Range":"LEON","Model":"LEON HATCHBACK","Variant":"1.5 eHybrid 204 V2 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":81,"Transmission":"Automatic","CO2":29,"Body_Style":"Hatchback","Doors":5,"P11D":41960,"Grade":"C"},{"CAP_ID":"CAR109263","Make":"FORD","Range":"PUMA","Model":"PUMA GEN-E ELECTRIC HATCHBACK","Variant":"124kW Select 47kWh 5dr Auto [Comfort Pack]","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":259,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":30680,"Grade":"C"},{"CAP_ID":"CAR109262","Make":"FORD","Range":"PUMA","Model":"PUMA GEN-E ELECTRIC HATCHBACK","Variant":"124kW Select 47kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":259,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":29930,"Grade":"C"},{"CAP_ID":"CAR104038","Make":"BMW","Range":"iX1","Model":"iX1 ELECTRIC ESTATE","Variant":"150kW eDrive20 Sport 65kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":320,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":43490,"Grade":"C"},{"CAP_ID":"CAR104040","Make":"BMW","Range":"iX1","Model":"iX1 ELECTRIC ESTATE","Variant":"150kW eDrive20 xLine 65kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":313,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":45490,"Grade":"C"},{"CAP_ID":"CAR106061","Make":"CUPRA","Range":"BORN","Model":"BORN ELECTRIC HATCHBACK","Variant":"240kW e-Boost VZ 79kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":367,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":44755,"Grade":"C"},{"CAP_ID":"CAR108269","Make":"CUPRA","Range":"BORN","Model":"BORN ELECTRIC HATCHBACK","Variant":"170kW e-Boost V3 79kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":355,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":41740,"Grade":"C"},{"CAP_ID":"CAR106108","Make":"CUPRA","Range":"LEON","Model":"LEON HATCHBACK","Variant":"1.5 eHybrid 204 V1 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":81,"Transmission":"Automatic","CO2":28,"Body_Style":"Hatchback","Doors":5,"P11D":39300,"Grade":"C"},{"CAP_ID":"CAR106111","Make":"CUPRA","Range":"LEON","Model":"LEON HATCHBACK","Variant":"1.5 eHybrid 272 VZ1 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":77,"Transmission":"Automatic","CO2":33,"Body_Style":"Hatchback","Doors":5,"P11D":42695,"Grade":"C"},{"CAP_ID":"CAR106124","Make":"CUPRA","Range":"LEON","Model":"LEON ESTATE","Variant":"1.5 eHybrid 204 V1 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":80,"Transmission":"Automatic","CO2":29,"Body_Style":"Estate","Doors":5,"P11D":41600,"Grade":"C"},{"CAP_ID":"CAR107219","Make":"SKODA","Range":"ENYAQ","Model":"ENYAQ ESTATE","Variant":"150kW 60 SE L 63kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":269,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":39455,"Grade":"C"},{"CAP_ID":"CAR106053","Make":"VOLKSWAGEN","Range":"GOLF","Model":"GOLF HATCHBACK","Variant":"1.5 TSI 204 Style eHybrid 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":88,"Transmission":"Automatic","CO2":25,"Body_Style":"Hatchback","Doors":5,"P11D":37280,"Grade":"C"},{"CAP_ID":"CAR107014","Make":"VOLKSWAGEN","Range":"GOLF","Model":"GOLF HATCHBACK","Variant":"1.5 TSI 204 Match eHybrid 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":88,"Transmission":"Automatic","CO2":25,"Body_Style":"Hatchback","Doors":5,"P11D":36320,"Grade":"C"},{"CAP_ID":"CAR107506","Make":"VAUXHALL","Range":"MOKKA","Model":"MOKKA ELECTRIC HATCHBACK SPECIAL EDITIONS","Variant":"115kW Griffin 54kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":250,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":32440,"Grade":"C"},{"CAP_ID":"CAR108380","Make":"KIA","Range":"EV4","Model":"EV4 ELECTRIC FASTBACK","Variant":"150kW GT-Line 81kWh 4dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":380,"Transmission":"Automatic","CO2":0,"Body_Style":"Saloon","Doors":4,"P11D":40880,"Grade":"C"},{"CAP_ID":"CAR108752","Make":"PEUGEOT","Range":"308","Model":"E-308 ELECTRIC HATCHBACK","Variant":"115kW GT 55kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":277,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":32930,"Grade":"C"},{"CAP_ID":"CAR108797","Make":"TOYOTA","Range":"BZ4X","Model":"BZ4X ELECTRIC HATCHBACK","Variant":"123kW Icon 58kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":275,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":39930,"Grade":"C"},{"CAP_ID":"CAR107446","Make":"POLESTAR","Range":"2","Model":"2 FASTBACK","Variant":"200kW 70kWh Standard Range SM Prime 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":344,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":45095,"Grade":"C"},{"CAP_ID":"CAR105099","Make":"TOYOTA","Range":"PRIUS","Model":"PRIUS HATCHBACK","Variant":"2.0 PHEV Design 5dr CVT","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":52,"Transmission":"Automatic","CO2":36,"Body_Style":"Hatchback","Doors":5,"P11D":37725,"Grade":"C"},{"CAP_ID":"CAR104411","Make":"SMART","Range":"HASHTAG 3","Model":"HASHTAG 3 ESTATE","Variant":"200kW Premium 66kWh 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":283,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":40595,"Grade":"C"},{"CAP_ID":"CAR104598","Make":"KGM","Range":"TORRES","Model":"TORRES EVX ELECTRIC ESTATE","Variant":"152kW K30 73kWh 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":287,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":36930,"Grade":"C"},{"CAP_ID":"CAR104736","Make":"VOLKSWAGEN","Range":"ID.5","Model":"ID.5 ELECTRIC COUPE","Variant":"210kW Match Pro 77kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":344,"Transmission":"Automatic","CO2":0,"Body_Style":"Coupe","Doors":5,"P11D":45835,"Grade":"C"},{"CAP_ID":"CAR106965","Make":"VOLKSWAGEN","Range":"ID.5","Model":"ID.5 ELECTRIC COUPE","Variant":"125kW Match Pure 52kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":227,"Transmission":"Automatic","CO2":0,"Body_Style":"Coupe","Doors":5,"P11D":41025,"Grade":"C"},{"CAP_ID":"CAR104690","Make":"VOLKSWAGEN","Range":"ID.4","Model":"ID.4 ELECTRIC ESTATE","Variant":"210kW Match Pro 77kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":347,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":44335,"Grade":"C"},{"CAP_ID":"CAR105100","Make":"TOYOTA","Range":"PRIUS","Model":"PRIUS HATCHBACK","Variant":"2.0 PHEV Excel 5dr CVT","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":44,"Transmission":"Automatic","CO2":47,"Body_Style":"Hatchback","Doors":5,"P11D":39825,"Grade":"C"},{"CAP_ID":"CAR105314","Make":"SKODA","Range":"KODIAQ","Model":"KODIAQ ESTATE","Variant":"1.5 TSI iV 204 SE 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":76,"Transmission":"Automatic","CO2":35,"Body_Style":"4x4","Doors":5,"P11D":41970,"Grade":"C"},{"CAP_ID":"CAR105814","Make":"HYUNDAI","Range":"IONIQ 5","Model":"IONIQ 5 ELECTRIC HATCHBACK","Variant":"125kW Advance 63 kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":273,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":40630,"Grade":"C"},{"CAP_ID":"CAR101417","Make":"HYUNDAI","Range":"IONIQ 6","Model":"IONIQ 6 ELECTRIC SALOON","Variant":"168kW Premium 77kWh 4dr Auto","Model_Year":"2025","Fuel_Type":"Electric CAR","EV_Range":339,"Transmission":"Automatic","CO2":0,"Body_Style":"Saloon","Doors":4,"P11D":46985,"Grade":"C"},{"CAP_ID":"CAR108353","Make":"KIA","Range":"EV5","Model":"EV5 ELECTRIC ESTATE","Variant":"160kW Air 81.4kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":329,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":39280,"Grade":"C"},{"CAP_ID":"CAR108354","Make":"KIA","Range":"EV5","Model":"EV5 ELECTRIC ESTATE","Variant":"160kW GT-Line 81.4kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":313,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":42580,"Grade":"C"},{"CAP_ID":"CAR106393","Make":"KIA","Range":"EV3","Model":"EV3 ELECTRIC ESTATE","Variant":"148kW GT-Line 81.4kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":367,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":39390,"Grade":"C"},{"CAP_ID":"CAR106421","Make":"VOLVO","Range":"EX30","Model":"EX30 ESTATE","Variant":"200kW Single Motor Core 51kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":209,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":32995,"Grade":"C"},{"CAP_ID":"CAR104512","Make":"KIA","Range":"NIRO","Model":"NIRO ESTATE","Variant":"1.6 GDi 168 PHEV 2 5dr DCT","Model_Year":"2025","Fuel_Type":"Petrol Parallel PHEV","EV_Range":40,"Transmission":"Automatic","CO2":18,"Body_Style":"Estate","Doors":5,"P11D":35320,"Grade":"C"},{"CAP_ID":"CAR105090","Make":"HYUNDAI","Range":"TUCSON","Model":"TUCSON ESTATE","Variant":"1.6T Plug-in Hybrid N Line S 5dr Auto","Model_Year":"2025","Fuel_Type":"Petrol Parallel PHEV","EV_Range":41,"Transmission":"Automatic","CO2":25,"Body_Style":"4x4","Doors":5,"P11D":44535,"Grade":"C"},{"CAP_ID":"CAR108143","Make":"AUDI","Range":"A3","Model":"A3 SPORTBACK","Variant":"1.5 TFSI e 204 Black Ed 5dr S Tronic [Tech Pro]","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":79,"Transmission":"Automatic","CO2":31,"Body_Style":"Hatchback","Doors":5,"P11D":46900,"Grade":"D"},{"CAP_ID":"CAR108028","Make":"AUDI","Range":"A3","Model":"A3 SPORTBACK","Variant":"1.5 TFSI e 204 Black Ed 5dr S Tronic [Tech Pack]","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":80,"Transmission":"Automatic","CO2":29,"Body_Style":"Hatchback","Doors":5,"P11D":44300,"Grade":"D"},{"CAP_ID":"CAR105490","Make":"BYD","Range":"SEAL U","Model":"SEAL U ESTATE","Variant":"1.5 DM-i AWD Design 5dr Auto","Model_Year":"2024","Fuel_Type":"Petrol Parallel PHEV","EV_Range":43,"Transmission":"Automatic","CO2":23,"Body_Style":"4x4","Doors":5,"P11D":39825,"Grade":"D"},{"CAP_ID":"CAR106112","Make":"CUPRA","Range":"LEON","Model":"LEON HATCHBACK","Variant":"1.5 eHybrid 272 VZ2 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":77,"Transmission":"Automatic","CO2":33,"Body_Style":"Hatchback","Doors":5,"P11D":45200,"Grade":"D"},{"CAP_ID":"CAR106091","Make":"CUPRA","Range":"FORMENTOR","Model":"FORMENTOR ESTATE","Variant":"1.5 eHybrid 272 VZ2 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":72,"Transmission":"Automatic","CO2":37,"Body_Style":"4x4","Doors":5,"P11D":48235,"Grade":"D"},{"CAP_ID":"CAR108026","Make":"AUDI","Range":"A3","Model":"A3 SPORTBACK","Variant":"1.5 TFSI e 204 S Line 5dr S Tronic [Tech Pack]","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":80,"Transmission":"Automatic","CO2":30,"Body_Style":"Hatchback","Doors":5,"P11D":42850,"Grade":"D"},{"CAP_ID":"CAR109267","Make":"FORD","Range":"PUMA","Model":"PUMA GEN-E ELECTRIC HATCHBACK","Variant":"124kW Premium 47kWh 5dr Auto [Adv Driver Assist]","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":251,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":33030,"Grade":"D"},{"CAP_ID":"CAR101098","Make":"BMW","Range":"iX1","Model":"iX1 ELECTRIC ESTATE","Variant":"230kW xDrive30 xLine 65kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":290,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":49430,"Grade":"D"},{"CAP_ID":"CAR104342","Make":"BMW","Range":"iX2","Model":"iX2 ELECTRIC HATCHBACK","Variant":"150kW eDrive20 M Sport 65kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":320,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":49640,"Grade":"D"},{"CAP_ID":"CAR109534","Make":"CUPRA","Range":"TERRAMAR","Model":"TERRAMAR HATCHBACK","Variant":"1.5 eHybrid 204 Tribe Edition 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":72,"Transmission":"Automatic","CO2":36,"Body_Style":"Hatchback","Doors":5,"P11D":48130,"Grade":"D"},{"CAP_ID":"CAR106125","Make":"CUPRA","Range":"LEON","Model":"LEON ESTATE","Variant":"1.5 eHybrid 204 V2 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":80,"Transmission":"Automatic","CO2":29,"Body_Style":"Estate","Doors":5,"P11D":44485,"Grade":"D"},{"CAP_ID":"CAR108100","Make":"SKODA","Range":"ENYAQ","Model":"ENYAQ ESTATE","Variant":"210kW 85 Sportline 82kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":354,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":47705,"Grade":"D"},{"CAP_ID":"CAR108104","Make":"SKODA","Range":"ENYAQ","Model":"ENYAQ COUPE","Variant":"210kW 85 Sportline 82kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":356,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":49605,"Grade":"D"},{"CAP_ID":"CAR104453","Make":"VOLKSWAGEN","Range":"TIGUAN","Model":"TIGUAN ESTATE","Variant":"1.5 TSI eHybrid R-Line 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":72,"Transmission":"Automatic","CO2":37,"Body_Style":"Estate","Doors":5,"P11D":45305,"Grade":"D"},{"CAP_ID":"CAR105800","Make":"SKODA","Range":"SUPERB","Model":"SUPERB ESTATE","Variant":"1.5 TSI iV SE Technology DSG 5dr","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":85,"Transmission":"Automatic","CO2":28,"Body_Style":"Estate","Doors":5,"P11D":41410,"Grade":"D"},{"CAP_ID":"CAR107474","Make":"OMODA","Range":"9","Model":"9 ESTATE","Variant":"1.5T SHS Noble 5dr 3DHT","Model_Year":"2025","Fuel_Type":"Petrol Parallel PHEV","EV_Range":93,"Transmission":"Automatic","CO2":38,"Body_Style":"4x4","Doors":5,"P11D":44825,"Grade":"D"},{"CAP_ID":"CAR107448","Make":"POLESTAR","Range":"2","Model":"2 FASTBACK","Variant":"220kW 82kWh Long Range Single motor Prime 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":409,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":49095,"Grade":"D"},{"CAP_ID":"CAR104599","Make":"KGM","Range":"TORRES","Model":"TORRES EVX ELECTRIC ESTATE","Variant":"152kW K40 73kWh 5dr Auto","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":287,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":39230,"Grade":"D"},{"CAP_ID":"CAR103402","Make":"VOLVO","Range":"EX30","Model":"EX30 ESTATE","Variant":"200kW Single Motor Plus 51kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":209,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":35095,"Grade":"D"},{"CAP_ID":"CAR103403","Make":"VOLVO","Range":"EX30","Model":"EX30 ESTATE","Variant":"200kW SM Extended Range Plus 69kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":295,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":39795,"Grade":"D"},{"CAP_ID":"CAR103404","Make":"VOLVO","Range":"EX30","Model":"EX30 ESTATE","Variant":"315kW Twin Motor Performance Plus 69kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":279,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":42295,"Grade":"D"},{"CAP_ID":"CAR105303","Make":"VOLVO","Range":"EX40","Model":"EX40 ESTATE","Variant":"175kW Single Motor Plus 69kWh 5dr Auto","Model_Year":"2027","Fuel_Type":"Electric CAR","EV_Range":294,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":46795,"Grade":"D"},{"CAP_ID":"CAR107371","Make":"VOLVO","Range":"EX40","Model":"EX40 ESTATE","Variant":"185kW Extended Range Core 82kWh 5dr Auto","Model_Year":"2027","Fuel_Type":"Electric CAR","EV_Range":355,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":43795,"Grade":"D"},{"CAP_ID":"CAR105316","Make":"SKODA","Range":"KODIAQ","Model":"KODIAQ ESTATE","Variant":"1.5 TSI iV 204 SE L 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":74,"Transmission":"Automatic","CO2":37,"Body_Style":"4x4","Doors":5,"P11D":44670,"Grade":"D"},{"CAP_ID":"CAR105818","Make":"HYUNDAI","Range":"IONIQ 5","Model":"IONIQ 5 ELECTRIC HATCHBACK","Variant":"168kW N Line 84 kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":320,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":48190,"Grade":"D"},{"CAP_ID":"CAR108355","Make":"KIA","Range":"EV5","Model":"EV5 ELECTRIC ESTATE","Variant":"160kW GT-Line S 81.4kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":313,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":47080,"Grade":"D"},{"CAP_ID":"CAR106637","Make":"KIA","Range":"EV6","Model":"EV6 ELECTRIC ESTATE","Variant":"168kW Air 84kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":361,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":45570,"Grade":"D"},{"CAP_ID":"CAR106697","Make":"PEUGEOT","Range":"408","Model":"E-408 ELECTRIC FASTBACK","Variant":"158kW GT 58kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":281,"Transmission":"Automatic","CO2":0,"Body_Style":"Saloon","Doors":5,"P11D":38540,"Grade":"D"},{"CAP_ID":"CAR104410","Make":"SMART","Range":"HASHTAG 3","Model":"HASHTAG 3 ESTATE","Variant":"315kW Brabus 66kWh 5dr Auto AWD","Model_Year":"2024","Fuel_Type":"Electric CAR","EV_Range":258,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":46395,"Grade":"D"},{"CAP_ID":"CAR104691","Make":"VOLKSWAGEN","Range":"ID.4","Model":"ID.4 ELECTRIC ESTATE","Variant":"210kW 4MOTION Match Pro 77kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":326,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":46055,"Grade":"D"},{"CAP_ID":"CAR109372","Make":"VOLKSWAGEN","Range":"TIGUAN","Model":"TIGUAN ESTATE","Variant":"1.5 TSI eHybrid Style 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":73,"Transmission":"Automatic","CO2":36,"Body_Style":"Estate","Doors":5,"P11D":43695,"Grade":"D"},{"CAP_ID":"CAR106845","Make":"VAUXHALL","Range":"MOKKA","Model":"MOKKA ELECTRIC HATCHBACK","Variant":"115kW GS 54kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":250,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":35040,"Grade":"D"},{"CAP_ID":"CAR106696","Make":"PEUGEOT","Range":"408","Model":"E-408 ELECTRIC FASTBACK","Variant":"158kW Allure 58kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":281,"Transmission":"Automatic","CO2":0,"Body_Style":"Saloon","Doors":5,"P11D":36105,"Grade":"D"},{"CAP_ID":"CAR104451","Make":"VOLKSWAGEN","Range":"TIGUAN","Model":"TIGUAN ESTATE","Variant":"1.5 TSI eHybrid Life 5dr DSG","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":75,"Transmission":"Automatic","CO2":34,"Body_Style":"Estate","Doors":5,"P11D":42705,"Grade":"D"},{"CAP_ID":"CAR105091","Make":"HYUNDAI","Range":"TUCSON","Model":"TUCSON ESTATE","Variant":"1.6T Plug-in Hybrid Ultimate 5dr Auto","Model_Year":"2025","Fuel_Type":"Petrol Parallel PHEV","EV_Range":42,"Transmission":"Automatic","CO2":25,"Body_Style":"4x4","Doors":5,"P11D":44535,"Grade":"D"},{"CAP_ID":"CAR108691","Make":"VAUXHALL","Range":"MOKKA","Model":"MOKKA ELECTRIC HATCHBACK","Variant":"207kW GSe 54kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":201,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":36930,"Grade":"D"},{"CAP_ID":"CAR109278","Make":"MERCEDES-BENZ","Range":"CLA CLASS","Model":"CLA ELECTRIC SHOOTING BRAKE","Variant":"CLA 250+ 200kW Sport 85kWh 5dr Auto","Model_Year":"2027","Fuel_Type":"Electric CAR","EV_Range":469,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":44185,"Grade":"D"},{"CAP_ID":"CAR107969","Make":"MERCEDES-BENZ","Range":"CLA CLASS","Model":"CLA ELECTRIC SALOON","Variant":"CLA 250+ 200kW EQ Tech Sport Ed 85kWh 4dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":483,"Transmission":"Automatic","CO2":0,"Body_Style":"Saloon","Doors":4,"P11D":45550,"Grade":"D"},{"CAP_ID":"CAR108799","Make":"TOYOTA","Range":"BZ4X","Model":"BZ4X ELECTRIC HATCHBACK","Variant":"165kW Excel 73kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":319,"Transmission":"Automatic","CO2":0,"Body_Style":"4x4","Doors":5,"P11D":48930,"Grade":"D"},{"CAP_ID":"CAR108971","Make":"KIA","Range":"NIRO","Model":"NIRO ESTATE","Variant":"1.6 GDi 177 PHEV Evolve 5dr DCT","Model_Year":"2026","Fuel_Type":"Petrol Parallel PHEV","EV_Range":36,"Transmission":"Automatic","CO2":25,"Body_Style":"Estate","Doors":5,"P11D":38375,"Grade":"D"},{"CAP_ID":"CAR108753","Make":"PEUGEOT","Range":"308","Model":"E-308 ELECTRIC HATCHBACK","Variant":"115kW GT Premium 55kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":277,"Transmission":"Automatic","CO2":0,"Body_Style":"Hatchback","Doors":5,"P11D":34430,"Grade":"D"},{"CAP_ID":"CAR106394","Make":"KIA","Range":"EV3","Model":"EV3 ELECTRIC ESTATE","Variant":"148kW GT-Line S 81.4kWh 5dr Auto","Model_Year":"2026","Fuel_Type":"Electric CAR","EV_Range":362,"Transmission":"Automatic","CO2":0,"Body_Style":"Estate","Doors":5,"P11D":42990,"Grade":"D"}];
+
+// ── DEDUP by Make+Range (show unique models, best price per model)
+function dedup(data) {
+  const map = new Map();
+  for (const c of data) {
+    const key = c.Make + '|' + c.Range;
+    if (!map.has(key) || map.get(key).P11D > c.P11D) {
+      map.set(key, c);
+    }
+  }
+  return Array.from(map.values());
+}
+
+// Image cache keyed by Make+Range
+const imgCache = {};
+
+// State
+let activeGrade = 'all', activeFuel = 'all', activeBody = 'all';
+let expandedId = null;
+
+function toggleFilter(type, val, btn) {
+  if (type === 'grade') {
+    activeGrade = val;
+    document.querySelectorAll('#gradeFilters .chip').forEach(c => {
+      c.className = 'chip';
+      if (c.dataset.grade === val) c.classList.add('active-' + (val === 'all' ? 'all' : val.toLowerCase()));
+    });
+  } else if (type === 'fuel') {
+    activeFuel = val;
+    document.querySelectorAll('#fuelFilters .chip').forEach(c => {
+      c.className = 'chip';
+      if (c.dataset.fuel === val) c.classList.add(val === 'all' ? 'active-all' : 'active-' + val);
+    });
+  } else {
+    activeBody = val;
+    document.querySelectorAll('#bodyFilters .chip').forEach(c => {
+      c.className = 'chip';
+      if (c.dataset.body === val) c.classList.add(val === 'all' ? 'active-all' : 'active-body');
+    });
+  }
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+  let data = dedup(RAW);
+
+  if (activeGrade !== 'all') data = data.filter(c => c.Grade === activeGrade);
+  if (activeFuel === 'ev') data = data.filter(c => c.Fuel_Type === 'Electric CAR');
+  if (activeFuel === 'phev') data = data.filter(c => c.Fuel_Type !== 'Electric CAR');
+  if (activeBody !== 'all') data = data.filter(c => c.Body_Style === activeBody);
+  if (q) data = data.filter(c => (c.Make + ' ' + c.Range + ' ' + c.Model).toLowerCase().includes(q));
+
+  if (sort === 'price_asc') data.sort((a,b) => a.P11D - b.P11D);
+  else if (sort === 'price_desc') data.sort((a,b) => b.P11D - a.P11D);
+  else if (sort === 'range_desc') data.sort((a,b) => b.EV_Range - a.EV_Range);
+  else data.sort((a,b) => (a.Make + a.Range).localeCompare(b.Make + b.Range));
+
+  renderCards(data);
+}
+
+function renderCards(data) {
+  const grid = document.getElementById('carGrid');
+  const count = document.getElementById('resultsCount');
+  count.innerHTML = `Showing <span>${data.length}</span> unique models`;
+
+  if (!data.length) {
+    grid.innerHTML = `<div class="no-results"><span>🔍</span>No cars match your filters</div>`;
+    return;
+  }
+
+  grid.innerHTML = data.map(c => cardHTML(c)).join('');
+
+  // Load images progressively
+  data.forEach(c => {
+    const key = c.Make + '|' + c.Range;
+    const imgEl = document.getElementById('img_' + c.CAP_ID);
+    if (!imgEl) return;
+    if (imgCache[key]) {
+      setImg(imgEl, imgCache[key], c.CAP_ID);
+    } else {
+      fetchCarImage(c, imgEl);
+    }
+  });
+}
+
+function cardHTML(c) {
+  const isEV = c.Fuel_Type === 'Electric CAR';
+  const fuelLabel = isEV ? 'EV' : 'PHEV';
+  const fuelClass = isEV ? 'fuel-ev' : 'fuel-phev';
+  const rangeLine = c.EV_Range > 0 ? c.EV_Range + ' mi' : 'N/A';
+  const co2Line = c.CO2 > 0 ? c.CO2 + 'g/km' : '0 g/km';
+
+  return `
+  <div class="card" id="card_${c.CAP_ID}" onclick="toggleCard('${c.CAP_ID}')">
+    <div class="card-img-wrap">
+      <div class="img-placeholder" id="ph_${c.CAP_ID}">
+        <span class="car-icon">🚗</span>
+        <span>${c.Make} ${c.Range}</span>
+      </div>
+      <img id="img_${c.CAP_ID}" style="opacity:0;position:absolute;inset:0;" alt="${c.Make} ${c.Range}" onerror="this.style.display='none'">
+      <span class="grade-badge grade-${c.Grade}">${c.Grade}</span>
+      <span class="fuel-badge ${fuelClass}">${fuelLabel}</span>
+    </div>
+    <div class="card-body">
+      <div class="car-make">${c.Make}</div>
+      <div class="car-name">${c.Range}</div>
+      <div class="car-variant">${c.Variant}</div>
+      <div class="stats-grid">
+        <div class="stat stat-price">
+          <div class="stat-label">P11D</div>
+          <div class="stat-value">£${c.P11D.toLocaleString()}</div>
+        </div>
+        <div class="stat stat-range">
+          <div class="stat-label">${isEV ? 'EV Range' : 'EV Range'}</div>
+          <div class="stat-value">${rangeLine}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">CO₂</div>
+          <div class="stat-value">${co2Line}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Body</div>
+          <div class="stat-value" style="font-size:13px">${c.Body_Style}</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-detail" id="det_${c.CAP_ID}">
+      <div style="height:10px"></div>
+      <div class="detail-row"><span class="detail-key">CAP ID</span><span class="detail-val">${c.CAP_ID}</span></div>
+      <div class="detail-row"><span class="detail-key">Model Year</span><span class="detail-val">${c.Model_Year}</span></div>
+      <div class="detail-row"><span class="detail-key">Transmission</span><span class="detail-val">${c.Transmission}</span></div>
+      <div class="detail-row"><span class="detail-key">Doors</span><span class="detail-val">${c.Doors}</span></div>
+      <div class="detail-row"><span class="detail-key">Full Model</span><span class="detail-val" style="font-size:11px;max-width:60%;text-align:right;line-height:1.4">${c.Model}</span></div>
+      <div class="detail-row"><span class="detail-key">Full Variant</span><span class="detail-val" style="font-size:11px;max-width:60%;text-align:right;line-height:1.4">${c.Variant}</span></div>
+    </div>
+  </div>`;
+}
+
+function toggleCard(id) {
+  const card = document.getElementById('card_' + id);
+  if (!card) return;
+  const wasExpanded = card.classList.contains('expanded');
+  // Collapse all
+  document.querySelectorAll('.card.expanded').forEach(c => c.classList.remove('expanded'));
+  if (!wasExpanded) card.classList.add('expanded');
+}
+
+async function fetchCarImage(car, imgEl) {
+  const key = car.Make + '|' + car.Range;
+  
+  // Check cache first
+  if (imgCache[key]) {
+    setImg(imgEl, imgCache[key], car.CAP_ID);
+    return;
+  }
+  
+  // Create search query
+  const searchQuery = `${car.Make} ${car.Range} ${car.Model_Year} car`;
+  const url = `https://pixabay.com/api/?key=${PIXABAY_API_KEY}&q=${encodeURIComponent(searchQuery)}&image_type=photo&category=transportation&per_page=5&safesearch=true`;
+  
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+    
+    if (data.hits && data.hits.length > 0) {
+      // Find best image - prefer photos that show the full car
+      let bestImage = data.hits[0];
+      
+      // Look for images that might be better (higher resolution, more relevant)
+      for (const hit of data.hits) {
+        if (hit.tags && (hit.tags.includes(car.Make.toLowerCase()) || hit.tags.includes(car.Range.toLowerCase()))) {
+          bestImage = hit;
+          break;
+        }
+      }
+      
+      // Use webformatURL for good quality/size balance
+      const imageUrl = bestImage.webformatURL;
+      imgCache[key] = imageUrl;
+      setImg(imgEl, imageUrl, car.CAP_ID);
+    } else {
+      // Try a simpler search without the year if first search fails
+      const fallbackQuery = `${car.Make} ${car.Range} car`;
+      const fallbackUrl = `https://pixabay.com/api/?key=${PIXABAY_API_KEY}&q=${encodeURIComponent(fallbackQuery)}&image_type=photo&category=transportation&per_page=3&safesearch=true`;
+      
+      const fallbackResponse = await fetch(fallbackUrl);
+      const fallbackData = await fallbackResponse.json();
+      
+      if (fallbackData.hits && fallbackData.hits.length > 0) {
+        const imageUrl = fallbackData.hits[0].webformatURL;
+        imgCache[key] = imageUrl;
+        setImg(imgEl, imageUrl, car.CAP_ID);
+      } else {
+        // No image found, keep placeholder
+        setImg(imgEl, null, car.CAP_ID);
+      }
+    }
+  } catch (error) {
+    console.error("Pixabay fetch failed for", car.Make, car.Range, error);
+    setImg(imgEl, null, car.CAP_ID);
+  }
+}
+
+function setImg(imgEl, url, capId) {
+  const ph = document.getElementById('ph_' + capId);
+  if (!imgEl) return;
+  
+  if (!url) {
+    if (ph) ph.style.display = 'flex';
+    imgEl.style.display = 'none';
+    return;
+  }
+  
+  imgEl.onload = () => {
+    imgEl.style.opacity = '1';
+    imgEl.style.position = 'relative';
+    imgEl.style.display = 'block';
+    if (ph) ph.style.display = 'none';
+  };
+  
+  imgEl.onerror = () => {
+    console.log("Failed to load image:", url);
+    imgEl.style.display = 'none';
+    if (ph) ph.style.display = 'flex';
+  };
+  
+  imgEl.src = url;
+}
+
+// ── STATS
+function buildStats() {
+  const all = dedup(RAW);
+  const evCount = all.filter(c => c.Fuel_Type === 'Electric CAR').length;
+  const avgPrice = Math.round(all.reduce((s,c) => s+c.P11D, 0) / all.length);
+  const maxRange = Math.max(...all.map(c => c.EV_Range));
+  const statsRow = document.getElementById('statsRow');
+  statsRow.innerHTML = `
+    <div class="stat-pill">Total models <strong>${all.length}</strong></div>
+    <div class="stat-pill">Electric <strong>${evCount}</strong> · PHEV <strong>${all.length - evCount}</strong></div>
+    <div class="stat-pill">Avg P11D <strong>£${avgPrice.toLocaleString()}</strong></div>
+    <div class="stat-pill">Best EV range <strong>${maxRange} mi</strong></div>
+    <div class="stat-pill">Makes <strong>${new Set(all.map(c=>c.Make)).size}</strong></div>
+  `;
+}
+
+// Init
+buildStats();
+applyFilters();
+</script>
+</body>
+</html>
